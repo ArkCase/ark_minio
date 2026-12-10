@@ -19,7 +19,7 @@ ARG VER="20251015172955.0.0"
 ARG MINIO_VER="${VER}"
 ARG MC_VER="20250813083541.0.0"
 
-ARG GOVER="1.26"
+ARG GOVER="1.27"
 ARG GOFIPS140_VER="v1.26.0"
 
 ARG MINIO_SRC="https://github.com/ArkCase/minio"
@@ -69,6 +69,9 @@ RUN --mount=type=bind,target=/src,rw \
     BUILD_PATH="$(mktemp -d --tmpdir=/src)" && \
     cd "${BUILD_PATH}" && \
     git clone "${MINIO_SRC}" . --branch "${TAG}" && \
+    export GOTOOLCHAIN="local" && \
+    find . -name "go.mod"  -exec go mod  edit -go="${GOVER}" -toolchain=none '{}' ';' && \
+    find . -name "go.work" -exec go work edit -go="${GOVER}" -toolchain=none '{}' ';' && \
     /src/apply-patches minio && \
     echo "Getting build flags" && \
     LDFLAGS="$(go run buildscripts/gen-ldflags.go "${VERSION}" 2>&1)" || { echo "${LDFLAGS}" ; exit 1 ; } && \
@@ -87,6 +90,9 @@ RUN --mount=type=bind,target=/src,rw \
     BUILD_PATH="$(mktemp -d --tmpdir=/src)" && \
     cd "${BUILD_PATH}" && \
     git clone "${MC_SRC}" . --branch "${TAG}" && \
+    export GOTOOLCHAIN="local" && \
+    find . -name "go.mod"  -exec go mod  edit -go="${GOVER}" -toolchain=none '{}' ';' && \
+    find . -name "go.work" -exec go work edit -go="${GOVER}" -toolchain=none '{}' ';' && \
     /src/apply-patches mcli && \
     LDFLAGS="$(go run buildscripts/gen-ldflags.go "${VERSION}" 2>&1)" || { echo "${LDFLAGS}" ; exit 1 ; } && \
     go install -v -ldflags "${LDFLAGS}"
